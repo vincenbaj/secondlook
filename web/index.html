@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Second Look demo</title>
-<meta name="claude:search" content="Guided product demo of Second Look, a wallet concept that holds risky payments for 24 hours so a trusted relative can check them. One phone is shown at a time and each screen asks for one decision; the page is yellow for the sender and blue for the relative. Four short stories, all simulated. Also: family scam protection wallet prototype, guardian wallet walkthrough.">
+<meta name="claude:search" content="Guided product demo of Second Look, a wallet concept that holds risky payments for 24 hours so a trusted relative can check them. One phone is shown at a time and each screen asks for one decision; the page is yellow for the sender and blue for the relative. Four short stories; two make real test-money transactions on Solana devnet. Also: family scam protection wallet prototype, guardian wallet walkthrough.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
 :root{color-scheme:light;--ink:#1b1606;--act:#1d3fd1;--bad:#b3201a}
@@ -31,6 +31,7 @@ button{font:inherit;color:inherit;min-height:52px;border-radius:14px;border:2px 
 .nav{display:flex;justify-content:space-between;align-items:center;margin-top:8px;min-height:44px;font-size:15px;font-weight:600}
 .nav button{border:0;min-height:44px;padding:4px 8px;text-decoration:underline}
 .nav [hidden]{display:block!important;visibility:hidden}
+button:disabled{cursor:wait;opacity:.65}.proof{font-size:15px}.proof a{color:var(--act);font-weight:700}
 .foot{grid-column:1/-1;font-size:14px}.foot a{color:inherit;font-weight:700}
 svg{display:block}
 @media(max-width:700px){.wrap{grid-template-columns:minmax(0,400px);justify-content:center;padding-top:22px;gap:20px;align-content:start}.intro{display:contents}.lead{margin-top:-10px;font-size:17px}.pick{order:3;margin-top:4px}.pick div{max-width:none}.foot{order:4}.scr{min-height:440px}}
@@ -41,7 +42,7 @@ svg{display:block}
 <div class="pick"><p>Pick a story</p><div id="pick"></div></div></div>
 <main><p class="who" id="who"></p><div class="phone"><div class="scr" id="scr"></div></div>
 <div class="nav"><button id="back">Back</button><span id="step"></span></div></main>
-<p class="foot">Demo only. The people and payments are made up, and the warnings are pre-written. Want every control? <a href="full.html">Open the full demo</a></p>
+<p class="foot">“A scam call” and “A small test payment first” make real transactions on Solana devnet, using test money and shared demo wallets. The other two stories are simulated, and all warnings are pre-written. Want every control? <a href="full.html">Open the full demo</a></p>
 </div>
 <script>
 {
@@ -53,19 +54,19 @@ const desk='Account Recovery Desk';
 // Each screen: who holds the phone, heading, body, then buttons as [label, next screen, style]. n is the step number.
 const stories={
 scam:{name:'A scam call',len:4,s:{
- start:{n:1,w:'rosa',h:'Rosa gets a call',b:call('Your account is at risk. Move your money to our safe address now.')+pay('2,400',desk),a:[['Send payment','hold','go']]},
- hold:{n:2,w:'rosa',h:'Your payment is on hold',b:eye+'<p>Nothing has left your wallet. We’ve asked your daughter Maya to check it within 24 hours.</p>',a:[['See Maya’s phone','alert','go']]},
- alert:{n:3,w:'maya',h:'Does this look right?',b:pay('2,400',desk)+'<p>Rosa has never paid this address, and someone called to rush her. <b>This looks like a scam.</b></p>',a:[['Stop payment','safe','stop'],['It looks fine','fine']]},
- safe:{n:4,w:'rosa',h:'Your 2,400 USDC is safe',b:eye+'<p>Maya stopped the payment, so the money never left.</p>',a:[['Next: everyday bill','>bill','go']]},
- fine:{n:4,w:'maya',h:'It will go out tomorrow',b:'<p>You still have 24 hours to change your mind.</p><p>Your OK covers this payment only. The next one to this address will be checked too.</p>',a:[['Stop it after all','safe','stop'],['Next: everyday bill','>bill']]}}},
+ start:{n:1,w:'rosa',h:'Rosa gets a call',b:call('Your account is at risk. Move your money to our safe address now.')+pay('2,400',desk),a:[['Send payment','hold','go',{do:'hold',amount:2400}]]},
+ hold:{n:2,w:'rosa',h:'Your payment is on hold',proof:'hold',b:eye+'<p>Nothing has left your wallet. We’ve asked your daughter Maya to check it within 24 hours.</p>',a:[['See Maya’s phone','alert','go']]},
+ alert:{n:3,w:'maya',h:'Does this look right?',b:pay('2,400',desk)+'<p>Rosa has never paid this address, and someone called to rush her. <b>This looks like a scam.</b></p>',a:[['Stop payment','safe','stop',{do:'stop'}],['It looks fine','fine']]},
+ safe:{n:4,w:'rosa',h:'Your 2,400 USDC is safe',proof:'stop',b:eye+'<p>Maya stopped the payment, so the money never left.</p>',a:[['Next: everyday bill','>bill','go']]},
+ fine:{n:4,w:'maya',h:'It can go out tomorrow',b:'<p>You still have 24 hours to change your mind.</p><p>Your OK covers this payment only. The next one to this address will be checked too.</p>',a:[['Stop it after all','safe','stop',{do:'stop'}],['Next: everyday bill','>bill']]}}},
 bill:{name:'An everyday bill',len:2,s:{
  start:{n:1,w:'rosa',h:'Rosa pays the pharmacy',b:pay('45','Hill Street Pharmacy')+'<p>Maya has already marked this address as trusted.</p>',a:[['Send payment','sent','go']]},
  sent:{n:2,w:'rosa',h:'Sent straight away',b:'<p>It’s a trusted address and a small amount, so there’s no wait and Maya isn’t disturbed.</p>',a:[['Next: small test payment','>test','go']]}}},
 test:{name:'A small test payment first',len:4,s:{
- start:{n:1,w:'rosa',h:'The caller is back',b:call('Your 25 USDC test worked. Now send the rest.')+pay('400',desk),a:[['Send payment','hold','go']]},
- hold:{n:2,w:'rosa',h:'This one is on hold too',b:eye+'<p>You’ve paid this address before, but Maya never marked it as trusted. So she checks every payment.</p>',a:[['See Maya’s phone','alert','go']]},
- alert:{n:3,w:'maya',h:'Rosa is paying them again',b:pay('400',desk)+'<p>A small payment followed by a bigger one is a common scam pattern.</p>',a:[['Stop payment','safe','stop']]},
- safe:{n:4,w:'rosa',h:'Your 400 USDC is safe',b:eye+'<p>One small payment doesn’t open the door to bigger ones.</p>',a:[['Next: switching it off','>off','go']]}}},
+ start:{n:1,w:'rosa',h:'The caller is back',b:call('Your 25 USDC test worked. Now send the rest.')+pay('400',desk),a:[['Send payment','hold','go',{do:'hold',amount:400}]]},
+ hold:{n:2,w:'rosa',h:'This one is on hold too',proof:'hold',b:eye+'<p>You’ve paid this address before, but Maya never marked it as trusted. So she checks every payment.</p>',a:[['See Maya’s phone','alert','go']]},
+ alert:{n:3,w:'maya',h:'Rosa is paying them again',b:pay('400',desk)+'<p>A small payment followed by a bigger one is a common scam pattern.</p>',a:[['Stop payment','safe','stop',{do:'stop'}]]},
+ safe:{n:4,w:'rosa',h:'Your 400 USDC is safe',proof:'stop',b:eye+'<p>One small payment doesn’t open the door to bigger ones.</p>',a:[['Next: switching it off','>off','go']]}}},
 off:{name:'“Switch off your protection”',len:4,s:{
  start:{n:1,w:'rosa',h:'The caller has a new trick',b:call('Your daughter is blocking us. Remove her from your wallet.'),a:[['Remove Maya','wait','go']]},
  wait:{n:2,w:'rosa',h:'Maya stays for 3 more days',b:eye+'<p>Protection can’t be switched off in a hurry. We’ve let Maya know.</p>',a:[['See Maya’s phone','told','go']]},
@@ -74,17 +75,39 @@ off:{name:'“Switch off your protection”',len:4,s:{
 let S={k:'scam',p:['start']};
 const at=()=>stories[S.k].s[S.p[S.p.length-1]];
 $('pick').innerHTML=Object.entries(stories).map(([k,v])=>`<button id="k-${k}" data-k="${k}">${v.name}</button>`).join('');
+// What each step left on devnet: a transaction id, or false if that step had to be simulated.
+const proof=v=>typeof v==='string'&&/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(v)?`<p class="proof"><a href="https://explorer.solana.com/tx/${v}?cluster=devnet" target="_blank" rel="noopener">See it on Solana devnet</a></p>`:'<p class="proof">Devnet isn’t reachable right now, so this step is simulated.</p>';
+async function devnet(job){
+ const my=S,tx=my.tx||(my.tx={});
+ if(job.do in tx)return;                       // already done in this run, for example after Back
+ if(job.do==='stop'&&!tx.hold){tx.stop=false;return}
+ try{
+  const r=await fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(job.do==='hold'?{action:'hold',amount:job.amount}:{action:'stop',id:tx.id}),signal:AbortSignal.timeout(28000)});
+  if(!r.ok)throw 0;
+  const d=await r.json();tx[job.do]=d.sig;if(job.do==='hold')tx.id=d.id;
+ }catch{tx[job.do]=false}
+}
 function draw(focus){
  const x=at();document.body.className=x.w;
  $('who').textContent=x.w==='rosa'?'Rosa’s phone':'Maya’s phone';
- $('scr').innerHTML=`<h2 tabindex="-1">${x.h}</h2>${x.b}<div class="acts">${x.a.map(([l,to,c])=>`<button class="${c||''}" data-to="${to}">${l}</button>`).join('')}</div>`;
+ $('scr').innerHTML=`<h2 tabindex="-1">${x.h}</h2>${x.b}${x.proof?proof(S.tx?.[x.proof]):''}<div class="acts">${x.a.map(([l,to,c],i)=>`<button class="${c||''}" data-i="${i}">${l}</button>`).join('')}</div>`;
  $('step').textContent=`Step ${x.n} of ${stories[S.k].len}`;$('back').hidden=S.p.length<2;
  for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.k===S.k);
  if(focus){$('scr').querySelector('h2').focus({preventScroll:true});if($('who').getBoundingClientRect().top<0||$('who').getBoundingClientRect().top>innerHeight*.6)$('who').scrollIntoView()}
 }
 const open=k=>{S={k,p:['start']};draw(true)};
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(b.dataset.k)});
-$('scr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.to;if(t[0]==='>')open(t.slice(1));else{S.p.push(t);draw(true)}});
+$('scr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;go(at().a[+b.dataset.i],b)});
+async function go([,to,,job],b){
+ const my=S;
+ if(job){
+  for(const x of [...$('scr').querySelectorAll('button'),$('back')])x.disabled=true;
+  b.textContent=job.do==='hold'?'Sending on devnet…':'Stopping on devnet…';
+  await devnet(job);$('back').disabled=false;
+  if(my!==S)return;                            // they picked another story meanwhile
+ }
+ if(to[0]==='>')open(to.slice(1));else{S.p.push(to);draw(true)}
+}
 $('back').addEventListener('click',()=>{S.p.pop();draw(true)});
 const start=d=>{if(d&&stories[d.k]&&Array.isArray(d.p)&&d.p.length&&d.p.every(i=>stories[d.k].s[i]))S=d;draw()};
 start();

@@ -17,7 +17,7 @@ A token vault that holds risky payments for 24 hours so a trusted relative can s
 - One vault per owner and token, and one guardian.
 - Only instant payments count towards the daily limit. The web demo also counts held ones.
 - If nobody acts within 24 hours, a held payment can go out.
-- The web demo is not connected to this program yet.
+- The web demo uses this program only for its two scam-payment stories, with shared demo wallets.
 - There are no alerts or AI explanations here. Those belong in the app.
 
 ## Run it

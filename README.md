@@ -17,8 +17,8 @@ A Solana wallet concept that holds risky payments for 24 hours, so someone you t
 - [A trusted payment goes through at once](https://explorer.solana.com/tx/2qVpmEbzpVbknPFYutFDvfVmdeLwEqThvsYVXgLrZAsnx4JxE8CDD5bNiiDsaZ2EnNJtEkCDtFkjF9NkyZSkDDKL?cluster=devnet)
 
 ## What's here
-- `web/`: the clickable demo. Its payments are simulated and its warnings are pre-written.
+- `web/`: the clickable demo. Its two scam-payment stories make real devnet transactions through `web/api/pay.js`, using test money and shared demo wallets. If devnet is busy, the page says so and simulates the step. The other stories and the full demo are simulated, and all warnings are pre-written.
 - `program/`: the Solana program, its tests and [its rules and known limits](program/README.md).
 
 ## Status
-Early prototype. The demo and the program are not connected yet, alerts and AI explanations are not built, and the program has not been audited. Don't use it with real money.
+Early prototype. Visitors can't use their own wallets yet, alerts and AI explanations are not built, and the program has not been audited. Don't use it with real money.
