@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Look full demo</title>
+<meta name="claude:search" content="Clickable product demo of Second Look, a wallet concept that holds risky payments for 24 hours so a trusted relative can stop them or mark addresses as trusted. Two phones sit side by side on a yellow page: send a payment from one, review the alert on the other, and skip time forward. All payments are simulated. Also: family scam protection wallet prototype, guardian wallet mock-up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffd02e;--ink:#1b1606;--scr:#fff;--txt:#1b1606;--dim:#655e4b;--line:#e6e1d3;--soft:#fff3c2;--act:#1d3fd1;--on:#fff;--bad:#b3201a;--foot:#1b1606}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:auto;padding:28px max(4vw,16px)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2,h3,p{margin:0}
+header p{max-width:62ch;font-size:17px}
+.note{font-size:14px;margin-top:8px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1.5px solid currentColor;background:none;padding:8px 16px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0}
+.bar b{margin-inline-end:4px}.bar .r{margin-inline-start:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabs{display:none}
+.phones{display:grid;grid-template-columns:repeat(2,minmax(0,390px));justify-content:center;gap:clamp(16px,6vw,90px);align-items:start}
+.who{font-weight:700;margin-bottom:8px;text-align:center}
+.phone{background:#16130a;border-radius:46px;padding:11px;box-shadow:0 0 0 2px #4a4430,14px 18px 0 #dba800}
+.scr{background:var(--scr);color:var(--txt);border-radius:36px;min-height:640px;padding:12px 18px 22px;display:flex;flex-direction:column;gap:14px}
+.st{display:flex;justify-content:space-between;font-size:13px;font-weight:600;padding:2px 8px}
+.bal{font-size:40px;font-weight:800;line-height:1.1;letter-spacing:-.02em}.dim{color:var(--dim);font-size:14px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+select,input{display:block;width:100%;min-height:46px;margin-top:4px;border:1.5px solid var(--line);border-radius:12px;background:var(--scr);padding:8px 12px;font-size:16px;font-weight:500}
+.main{background:var(--act);color:var(--on);border-color:transparent;width:100%}
+.stop{background:var(--bad);color:var(--scr);border-color:transparent;width:100%}
+.sec{width:100%;border-color:#8a8168}
+.card{background:var(--soft);border-radius:18px;padding:14px;display:grid;gap:10px}
+.card h3,.h{font-size:18px;line-height:1.25;font-weight:800}
+.card ul{margin:0;padding-left:18px;font-size:15px}.card li+li{margin-top:4px}
+.track{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.track i{display:block;height:100%;background:var(--act)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.row span:last-child{text-align:right;font-weight:700;flex:none}.row small{display:block;font-size:13px;color:var(--dim);font-weight:500}
+.err{color:var(--bad);font-size:14px;font-weight:600}.err:empty{display:none}
+.calm{margin:auto 0;text-align:center;padding:20px 8px;display:grid;gap:8px;justify-items:center}
+.say{min-height:3em;font-size:18px;font-weight:600;max-width:64ch;margin:0 auto 18px;text-align:center;text-wrap:balance}
+footer{background:var(--foot);color:#fff3c4;margin-top:56px}
+footer .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;padding-block:40px}
+footer h2{font-size:22px;line-height:1.2;margin-bottom:8px}
+@media(max-width:660px){.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.phones{grid-template-columns:minmax(0,390px)}.phones>section:not(.on){display:none}.who{display:none}.bar .r{margin-inline-start:0}footer .wrap{grid-template-columns:minmax(0,1fr)}.phone{box-shadow:0 0 0 2px #4a4430}}
+.row button{flex:none;font-size:14px;padding:6px 12px;border-color:#8a8168}
+</style></head><body>
+<div class="wrap">
+<p style="margin-bottom:14px"><a href="index.html" style="color:inherit;font-weight:700">Back to the simple demo</a></p>
+<header><h1>A second look before the money is gone</h1>
+<p>Rosa is on a call with someone who says her account is at risk. Send the payment from her phone, then see what her daughter Maya can do.</p>
+<p class="note">Demo only: people, payments and balances are made up, nothing touches a blockchain, and the risk explanations are pre-written rather than live AI.</p></header>
+<div class="bar"><b>Try:</b><button id="s-scam">Scam call</button><button id="s-bill">Pharmacy bill</button><button id="s-remove">Remove Maya</button>
+<span class="r"><button id="skip">Skip 24 hours</button><button id="reset">Start over</button></span></div>
+<p class="say" id="say" aria-live="polite"></p>
+<div class="tabs"><button id="t-rosa" aria-pressed="true">Rosa’s phone</button><button id="t-maya" aria-pressed="false">Maya’s phone</button></div>
+<main class="phones">
+<section id="p-rosa" class="on"><p class="who">Rosa’s phone</p><div class="phone"><div class="scr">
+<div class="st"><span class="clock"></span><span>Second Look</span></div>
+<div><p class="dim">Available to spend</p><p class="bal" id="bal"></p><p class="dim" id="heldsum"></p></div>
+<div id="rheld" style="display:grid;gap:12px"></div>
+<form id="form" novalidate>
+<label>Send to<select id="to"></select></label>
+<label>Amount in USDC<input id="amt" type="number" inputmode="decimal" min="0.01" step="0.01"></label>
+<label>What is it for?<select id="why"></select></label>
+<p class="err" id="err" role="alert"></p>
+<button class="main">Send payment</button></form>
+<div><p class="h" style="margin-bottom:6px">Activity</p><div id="hist"></div></div>
+<div id="guard" style="margin-top:auto"></div>
+</div></div></section>
+<section id="p-maya"><p class="who">Maya’s phone</p><div class="phone"><div class="scr">
+<div class="st"><span class="clock"></span><span>Second Look</span></div>
+<p class="h">Looking out for Rosa</p>
+<div id="malert" style="display:grid;gap:14px;flex:1;align-content:start"></div>
+<p class="dim">You can stop a held payment. You can’t send, redirect or withdraw Rosa’s money.</p>
+</div></div></section>
+</main></div>
+<footer><div class="wrap">
+<div><h2>What gets held</h2><p>Any payment to an address Maya hasn’t marked as trusted, even if it was paid before, and anything that takes the day’s total above 500 USDC.</p></div>
+<div><h2>What Maya can do</h2><p>Stop a held payment, or choose which addresses to trust. Saying a payment looks fine covers only that one, and it still waits the full 24 hours.</p></div>
+<div><h2>Why removal takes 72 hours</h2><p>A scammer may tell Rosa to switch protection off. The wait is longer than any payment hold, and Maya is told straight away.</p></div>
+</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),LIMIT=500,HOLD=24,REMOVE=72;
+const people={pharm:{n:'Hill Street Pharmacy',d:'4pHs…w8Qe'},leo:{n:'Leo, grandson',d:'9kLe…r5Tn'},scam:{n:'Account Recovery Desk',d:'7xQm…k9Fd'},shop:{n:'Garden Supplies Co',d:'3nVb…t2Lw'}};
+const whys={safe:'Someone called to say my account is at risk',invest:'An investment opportunity',family:'Helping family',buy:'Buying something'};
+const story={safe:'Real support teams never ask you to send money to keep it safe. This is a common scam script.',invest:'Promises of quick returns are a common way to get someone to send money they can’t get back.',family:'Scammers sometimes pretend to be a relative in trouble. A quick call to that person settles it.',buy:'This may be a normal purchase. Check that the seller is real before it goes out.'};
+const fresh=()=>({t:0,bal:4280,trust:['pharm','leo'],pay:[{id:1,to:'pharm',amt:32.5,s:'sent',at:-30}],guard:true,rem:null,n:2,tab:'rosa',say:'The scam payment is filled in on Rosa’s phone. Press “Send payment”.',f:['scam','2400','safe']});
+let S=fresh();
+const usd=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const held=()=>S.pay.filter(p=>p.s==='held');
+const paid=k=>S.pay.filter(p=>p.to===k&&p.s==='sent').length,trusted=k=>S.trust.includes(k);
+const clock=()=>'Day '+(Math.floor((S.t+14)/24)+1)+', 2:00 pm';
+const reasons=p=>{const r=[];if(p.isNew)r.push(p.before?`Rosa has paid this address before, but you hadn’t marked it as trusted.`:'Rosa has never paid this address before.');if(p.over)r.push(`It takes today’s total above her ${LIMIT} USDC limit.`);if(p.share>=.3)r.push(`It is ${Math.round(p.share*100)}% of the money she had available.`);return r};
+function form(to,amt,why){S.f=[to,amt,why];$('to').value=to;$('amt').value=amt;$('why').value=why;$('err').textContent=''}
+function draw(){
+ const h=held(),sum=h.reduce((a,p)=>a+p.amt,0);
+ document.querySelectorAll('.clock').forEach(e=>e.textContent=clock());
+ $('say').textContent=S.say;$('bal').textContent=usd(S.bal);
+ $('heldsum').textContent=h.length?usd(sum)+' USDC on hold':'USDC';
+ $('rheld').innerHTML=h.map(p=>`<div class="card"><h3>On hold: ${usd(p.amt)} USDC</h3><p>To ${people[p.to].n}. ${p.ok?'Maya says it looks fine.':'Maya has been asked to take a look.'} It goes out in ${p.due-S.t} hours unless one of you stops it.</p><div class="track"><i style="width:${100*(HOLD-(p.due-S.t))/HOLD}%"></i></div><button class="sec" data-a="cancel" data-id="${p.id}">Cancel this payment</button></div>`).join('');
+ $('hist').innerHTML=S.pay.filter(p=>p.s!=='held').slice(-4).reverse().map(p=>`<div class="row"><span>${people[p.to].n}<small>${{sent:'Sent',stopped:'Stopped by Maya, money returned',cancelled:'Cancelled by Rosa, money returned'}[p.s]}</small></span><span>${p.s==='sent'?'−'+usd(p.amt):usd(p.amt)}</span></div>`).join('');
+ $('guard').innerHTML=!S.guard?`<div class="card"><h3>No one is looking out</h3><p>All payments now go out at once.</p><button class="main" data-a="add">Ask Maya to look out again</button></div>`:S.rem!==null?`<div class="card"><h3>Removing Maya</h3><p>${S.rem>S.t?`She stays on for another ${S.rem-S.t} hours.`:'She stays on until the held payment is settled.'}</p><button class="sec" data-a="keep">Keep Maya</button></div>`:`<button class="sec" data-a="remove">Remove Maya as trusted relative</button>`;
+ let m='';
+ if(S.guard&&S.rem!==null)m+=`<div class="card"><h3>Rosa asked to remove you</h3><p>${S.rem>S.t?`This takes effect in ${S.rem-S.t} hours.`:'This takes effect once the held payment is settled.'} If you didn’t expect it, call her on a number you already know. Someone may be telling her to do this.</p></div>`;
+ if(S.guard)m+=h.map(p=>`<div class="card"><h3>Rosa is sending ${usd(p.amt)} USDC to ${people[p.to].n}</h3><p><b>Why it’s on hold</b></p><ul>${reasons(p).map(x=>`<li>${x}</li>`).join('')}</ul><p>Rosa’s reason: “${whys[p.why]}.” ${story[p.why]}</p><p><b>${p.due-S.t} hours left.</b> Call Rosa before you decide.</p>${p.ok?'<p>You said this looks fine. You can still stop it.</p>':''}<button class="stop" data-a="stop" data-id="${p.id}">Stop this payment</button>${p.ok?'':`<button class="sec" data-a="ok" data-id="${p.id}">This payment looks fine</button>`}${trusted(p.to)?'<p>You trust this address. This payment still waits out its hold.</p>':`<button class="sec" data-a="trust" data-k="${p.to}">Always trust this address</button>`}</div>`).join('');
+ if(!m){const l=S.pay[S.pay.length-1];m=!S.guard?'<div class="calm"><p class="h">You’re no longer looking out for Rosa</p><p class="dim">You won’t get alerts about her payments.</p></div>':`<div class="calm"><svg width="112" height="76" viewBox="0 0 112 76" aria-hidden="true"><path d="M4 38Q56-26 108 38Q56 102 4 38Z" fill="#ffd02e"/><circle cx="56" cy="38" r="21" fill="#1d3fd1"/><circle cx="56" cy="38" r="10" fill="#0c1440"/><circle cx="63" cy="31" r="5" fill="#fff"/></svg><p class="h">${l.s==='stopped'?usd(l.amt)+' USDC is back with Rosa':'Nothing needs a look'}</p><p class="dim">${l.s==='stopped'?'You stopped the payment before it went out.':'We’ll alert you when a payment is held.'}</p></div>`}
+ if(S.guard)m+=`<div><p class="h" style="margin-bottom:6px">Addresses</p>${Object.keys(people).filter(k=>trusted(k)||S.pay.some(p=>p.to===k)).map(k=>`<div class="row" style="align-items:center"><span>${people[k].n}<small>${trusted(k)?'Trusted':'Not trusted, always held'} · ${people[k].d}</small></span><button data-a="${trusted(k)?'untrust':'trust'}" data-k="${k}" aria-label="${trusted(k)?'Stop trusting':'Trust'} ${people[k].n}">${trusted(k)?'Stop trusting':'Trust'}</button></div>`).join('')}</div>`;
+ for(const o of $('to').options){const k=o.value;o.textContent=people[k].n+(trusted(k)?' (trusted)':paid(k)?' (not trusted)':' (new)')}
+ $('malert').innerHTML=m;
+ const c=S.guard?h.length+(S.rem!==null?1:0):0;
+ $('t-maya').textContent='Maya’s phone'+(c?` (${c})`:'');
+ for(const x of['rosa','maya']){$('t-'+x).setAttribute('aria-pressed',S.tab===x);$('p-'+x).classList.toggle('on',S.tab===x)}
+}
+function send(to,amt,why){
+ if(!(amt>0))return'Enter an amount above zero.';
+ if(Math.abs(amt*100-Math.round(amt*100))>1e-6)return'Use at most two decimal places.';
+ if(amt>S.bal)return`Rosa has ${usd(S.bal)} USDC available.`;
+ const before=paid(to)>0,day=S.pay.filter(p=>(p.s==='sent'||p.s==='held')&&S.t-p.at<24).reduce((a,p)=>a+p.amt,0);
+ const isNew=!trusted(to),over=day+amt>LIMIT,hold=S.guard&&(isNew||over);
+ S.pay.push({id:S.n++,to,amt,why,at:S.t,isNew,before,over,share:amt/S.bal,due:S.t+HOLD,s:hold?'held':'sent'});
+ S.bal=Math.round((S.bal-amt)*100)/100;
+ S.say=hold?'The payment is on hold and nothing has left. Now look at Maya’s phone.':S.guard?'Maya trusts this address and the day’s total is within the limit, so it went straight through. Maya wasn’t disturbed.':'With no one looking out, the payment went out at once.';
+ return''}
+function settle(){for(const p of held())if(p.due<=S.t)p.s='sent';
+ if(S.rem!==null&&S.rem<=S.t&&!held().length){S.guard=false;S.rem=null}}
+function back(p,s){p.s=s;S.bal=Math.round((S.bal+p.amt)*100)/100;settle()}
+const askRemove=()=>{S.rem=S.t+REMOVE;S.say='Maya is told straight away and stays on for 72 hours. Risky payments are still held.'};
+$('to').innerHTML=Object.entries(people).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join('');
+$('why').innerHTML=Object.entries(whys).map(([k,w])=>`<option value="${k}">${w}</option>`).join('');
+$('form').addEventListener('input',()=>{S.f=[$('to').value,$('amt').value,$('why').value];$('err').textContent=''});
+$('form').addEventListener('submit',e=>{e.preventDefault();const r=send($('to').value,Number($('amt').value),$('why').value);$('err').textContent=r;if(!r){$('amt').value='';S.f[1]=''}draw()});
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,p=S.pay.find(x=>x.id===+b.dataset.id);
+ if(a==='trust'){S.trust.push(b.dataset.k);S.say=`Maya now trusts ${people[b.dataset.k].n}. Future payments within the daily limit will go straight through.`}
+ if(a==='untrust'){S.trust=S.trust.filter(k=>k!==b.dataset.k);S.say=`Maya no longer trusts ${people[b.dataset.k].n}. Every new payment to it will be held.`}
+ if(a==='stop'){back(p,'stopped');if(p.isNew)S.trust=S.trust.filter(k=>k!==p.to);S.say=`Maya stopped it. The full ${usd(p.amt)} USDC is back in Rosa’s balance.`}
+ if(a==='cancel'){back(p,'cancelled');S.say='Rosa cancelled the payment and has her money back.'}
+ if(a==='ok'){p.ok=true;S.say='Maya’s note covers this payment only, and it still waits out the 24 hours. The next one to this address will be held too.'}
+ if(a==='remove')askRemove();
+ if(a==='keep'){S.rem=null;S.say='Maya stays on as Rosa’s trusted relative.'}
+ if(a==='add'){S.guard=true;S.say='Maya is looking out again. Risky payments will be held.'}
+ draw()});
+const load=(to,amt,why,say)=>{form(to,amt,why);S.tab='rosa';S.say=say;draw()};
+$('s-scam').onclick=()=>load('scam','2400','safe','The scam payment is filled in on Rosa’s phone. Press “Send payment”.');
+$('s-bill').onclick=()=>load('pharm','45','buy','An everyday bill is filled in on Rosa’s phone. Press “Send payment”.');
+$('s-remove').onclick=()=>{S.tab='rosa';if(!S.guard)S.say='Maya has already been removed. You can add her back on Rosa’s phone.';else if(S.rem===null)askRemove();draw()};
+$('skip').onclick=()=>{const h=held().length,g=S.guard;S.t+=24;settle();S.say=g&&!S.guard?'72 hours have passed and Maya has been removed.'+(h?' The held payment went out first, because nobody stopped it.':''):h&&!held().length?'Nobody stopped it, so the held payment went out after 24 hours.':'24 hours have passed.';draw()};
+$('reset').onclick=()=>{S=fresh();form(...S.f);draw()};
+for(const x of['rosa','maya'])$('t-'+x).onclick=()=>{S.tab=x;draw()};
+const start=d=>{if(d&&d.pay&&d.trust)S=d;form(...S.f);draw()};
+start();
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
+}
+</script></body></html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Look demo</title>
+<meta name="claude:search" content="Guided product demo of Second Look, a wallet concept that holds risky payments for 24 hours so a trusted relative can check them. One phone is shown at a time and each screen asks for one decision; the page is yellow for the sender and blue for the relative. Four short stories, all simulated. Also: family scam protection wallet prototype, guardian wallet walkthrough.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1b1606;--act:#1d3fd1;--bad:#b3201a}
+*{box-sizing:border-box;min-width:0}
+html{background:#ffd02e}
+body{margin:0;min-height:100vh;background:#ffd02e;color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif}
+body.maya{background:#a9c4ff}
+.wrap{max-width:1000px;min-height:100vh;margin:auto;padding:32px max(4vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:24px clamp(24px,7vw,90px);align-items:center;align-content:center}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.lead{margin-top:14px;font-size:18px;max-width:40ch}
+button{font:inherit;color:inherit;min-height:52px;border-radius:14px;border:2px solid var(--ink);background:none;padding:10px 18px;font-weight:700;cursor:pointer}
+:focus-visible{outline:3px solid var(--act);outline-offset:3px}h2:focus{outline:0}
+.pick{margin-top:30px}.pick p{font-weight:700;margin-bottom:8px}
+.pick div{display:grid;gap:8px;max-width:340px}
+.pick button{text-align:left;min-height:46px;padding:8px 16px}
+.pick [aria-pressed=true]{background:var(--ink);color:#fff}
+.who{text-align:center;font-size:20px;font-weight:800;margin-bottom:10px}
+.phone{background:#16130a;border-radius:46px;padding:11px}
+.scr{background:#fff;border-radius:36px;min-height:500px;padding:26px 22px 22px;display:flex;flex-direction:column;gap:16px}
+.scr h2{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.call{background:#eeece4;border-radius:20px 20px 20px 4px;padding:14px 16px}.call b{display:block;font-size:14px}
+.pay{border-block:1px solid #ddd8c8;padding:14px 0}.pay b{display:block;font-size:38px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.acts{margin-top:auto;display:grid;gap:10px}
+.go{background:var(--act);border-color:var(--act);color:#fff}.stop{background:var(--bad);border-color:var(--bad);color:#fff}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:8px;min-height:44px;font-size:15px;font-weight:600}
+.nav button{border:0;min-height:44px;padding:4px 8px;text-decoration:underline}
+.nav [hidden]{display:block!important;visibility:hidden}
+.foot{grid-column:1/-1;font-size:14px}.foot a{color:inherit;font-weight:700}
+svg{display:block}
+@media(max-width:700px){.wrap{grid-template-columns:minmax(0,400px);justify-content:center;padding-top:22px;gap:20px;align-content:start}.intro{display:contents}.lead{margin-top:-10px;font-size:17px}.pick{order:3;margin-top:4px}.pick div{max-width:none}.foot{order:4}.scr{min-height:440px}}
+</style></head><body>
+<div class="wrap">
+<div class="intro"><h1>Stop a scam before the money is gone</h1>
+<p class="lead">Second Look holds risky payments for 24 hours, so someone you trust can check them first.</p>
+<div class="pick"><p>Pick a story</p><div id="pick"></div></div></div>
+<main><p class="who" id="who"></p><div class="phone"><div class="scr" id="scr"></div></div>
+<div class="nav"><button id="back">Back</button><span id="step"></span></div></main>
+<p class="foot">Demo only. The people and payments are made up, and the warnings are pre-written. Want every control? <a href="full.html">Open the full demo</a></p>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const call=t=>`<div class="call"><b>Unknown caller</b>“${t}”</div>`;
+const pay=(n,to)=>`<div class="pay"><b>${n} USDC</b>to ${to}</div>`;
+const eye='<svg width="104" height="70" viewBox="0 0 112 76" aria-hidden="true"><path d="M4 38Q56-26 108 38Q56 102 4 38Z" fill="#ffd02e"/><circle cx="56" cy="38" r="21" fill="#1d3fd1"/><circle cx="56" cy="38" r="10" fill="#0c1440"/><circle cx="63" cy="31" r="5" fill="#fff"/></svg>';
+const desk='Account Recovery Desk';
+// Each screen: who holds the phone, heading, body, then buttons as [label, next screen, style]. n is the step number.
+const stories={
+scam:{name:'A scam call',len:4,s:{
+ start:{n:1,w:'rosa',h:'Rosa gets a call',b:call('Your account is at risk. Move your money to our safe address now.')+pay('2,400',desk),a:[['Send payment','hold','go']]},
+ hold:{n:2,w:'rosa',h:'Your payment is on hold',b:eye+'<p>Nothing has left your wallet. We’ve asked your daughter Maya to check it within 24 hours.</p>',a:[['See Maya’s phone','alert','go']]},
+ alert:{n:3,w:'maya',h:'Does this look right?',b:pay('2,400',desk)+'<p>Rosa has never paid this address, and someone called to rush her. <b>This looks like a scam.</b></p>',a:[['Stop payment','safe','stop'],['It looks fine','fine']]},
+ safe:{n:4,w:'rosa',h:'Your 2,400 USDC is safe',b:eye+'<p>Maya stopped the payment, so the money never left.</p>',a:[['Next: everyday bill','>bill','go']]},
+ fine:{n:4,w:'maya',h:'It will go out tomorrow',b:'<p>You still have 24 hours to change your mind.</p><p>Your OK covers this payment only. The next one to this address will be checked too.</p>',a:[['Stop it after all','safe','stop'],['Next: everyday bill','>bill']]}}},
+bill:{name:'An everyday bill',len:2,s:{
+ start:{n:1,w:'rosa',h:'Rosa pays the pharmacy',b:pay('45','Hill Street Pharmacy')+'<p>Maya has already marked this address as trusted.</p>',a:[['Send payment','sent','go']]},
+ sent:{n:2,w:'rosa',h:'Sent straight away',b:'<p>It’s a trusted address and a small amount, so there’s no wait and Maya isn’t disturbed.</p>',a:[['Next: small test payment','>test','go']]}}},
+test:{name:'A small test payment first',len:4,s:{
+ start:{n:1,w:'rosa',h:'The caller is back',b:call('Your 25 USDC test worked. Now send the rest.')+pay('400',desk),a:[['Send payment','hold','go']]},
+ hold:{n:2,w:'rosa',h:'This one is on hold too',b:eye+'<p>You’ve paid this address before, but Maya never marked it as trusted. So she checks every payment.</p>',a:[['See Maya’s phone','alert','go']]},
+ alert:{n:3,w:'maya',h:'Rosa is paying them again',b:pay('400',desk)+'<p>A small payment followed by a bigger one is a common scam pattern.</p>',a:[['Stop payment','safe','stop']]},
+ safe:{n:4,w:'rosa',h:'Your 400 USDC is safe',b:eye+'<p>One small payment doesn’t open the door to bigger ones.</p>',a:[['Next: switching it off','>off','go']]}}},
+off:{name:'“Switch off your protection”',len:4,s:{
+ start:{n:1,w:'rosa',h:'The caller has a new trick',b:call('Your daughter is blocking us. Remove her from your wallet.'),a:[['Remove Maya','wait','go']]},
+ wait:{n:2,w:'rosa',h:'Maya stays for 3 more days',b:eye+'<p>Protection can’t be switched off in a hurry. We’ve let Maya know.</p>',a:[['See Maya’s phone','told','go']]},
+ told:{n:3,w:'maya',h:'Rosa asked to remove you',b:'<p>If you didn’t expect this, someone may be telling her to do it. Call her on the number you know.</p>',a:[['Call Rosa','kept','go']]},
+ kept:{n:4,w:'rosa',h:'Rosa keeps Maya',b:eye+'<p>One call from her daughter was enough to spot the scam. The 3 days gave them time to talk.</p>',a:[['Start again','>scam','go']]}}}};
+let S={k:'scam',p:['start']};
+const at=()=>stories[S.k].s[S.p[S.p.length-1]];
+$('pick').innerHTML=Object.entries(stories).map(([k,v])=>`<button id="k-${k}" data-k="${k}">${v.name}</button>`).join('');
+function draw(focus){
+ const x=at();document.body.className=x.w;
+ $('who').textContent=x.w==='rosa'?'Rosa’s phone':'Maya’s phone';
+ $('scr').innerHTML=`<h2 tabindex="-1">${x.h}</h2>${x.b}<div class="acts">${x.a.map(([l,to,c])=>`<button class="${c||''}" data-to="${to}">${l}</button>`).join('')}</div>`;
+ $('step').textContent=`Step ${x.n} of ${stories[S.k].len}`;$('back').hidden=S.p.length<2;
+ for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.k===S.k);
+ if(focus){$('scr').querySelector('h2').focus({preventScroll:true});if($('who').getBoundingClientRect().top<0||$('who').getBoundingClientRect().top>innerHeight*.6)$('who').scrollIntoView()}
+}
+const open=k=>{S={k,p:['start']};draw(true)};
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(b.dataset.k)});
+$('scr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.to;if(t[0]==='>')open(t.slice(1));else{S.p.push(t);draw(true)}});
+$('back').addEventListener('click',()=>{S.p.pop();draw(true)});
+const start=d=>{if(d&&stories[d.k]&&Array.isArray(d.p)&&d.p.length&&d.p.every(i=>stories[d.k].s[i]))S=d;draw()};
+start();
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
+}
+</script></body></html>
