@@ -93,6 +93,11 @@ impl T {
             destination: ata(&to, &self.mint), held: self.held_key(id), token_program: TOKEN };
         self.go(&b, a, ix::ReleasePayment {})
     }
+    fn approve_to(&mut self, who: &Keypair, id: u64, to: Pubkey) -> R {
+        let a = acc::ApprovePayment { guardian: who.pubkey(), vault: self.vault, owner: self.rosa.pubkey(), mint: self.mint,
+            vault_tokens: ata(&self.vault, &self.mint), destination: ata(&to, &self.mint), held: self.held_key(id), token_program: TOKEN };
+        self.go(who, a, ix::ApprovePayment {})
+    }
     fn own(&mut self, who: &Keypair, d: impl InstructionData) -> R { let a = acc::OwnerOnly { owner: who.pubkey(), vault: self.vault }; self.go(who, a, d) }
     fn keys(&self) -> (Keypair, Keypair, Keypair) { (self.rosa.insecure_clone(), self.maya.insecure_clone(), self.bad.insecure_clone()) }
 }
@@ -243,7 +248,47 @@ fn held_record_from_another_vault_is_refused() {
     fails(t.create(Pubkey::default()), "BadGuardian");
     t.create(maya.pubkey()).unwrap();
     let theirs = t.vault; t.vault = rv; let held = t.held_key(id); t.vault = theirs;
+    MintTo::new(&mut t.svm, &rk, &t.mint, &ata(&theirs, &t.mint), START).token_program_id(&TOKEN).send().unwrap();
+    let a = acc::ApprovePayment { guardian: maya.pubkey(), vault: theirs, owner: bad.pubkey(), mint: t.mint, vault_tokens: ata(&theirs, &t.mint),
+        destination: ata(&t.scam, &t.mint), held, token_program: TOKEN };
+    fails(t.go(&maya, a, ix::ApprovePayment {}), "Constraint");
     let a = acc::StopPayment { signer: bad.pubkey(), vault: theirs, owner: bad.pubkey(), held };
     fails(t.go(&bad, a, ix::StopPayment {}), "Constraint");
     t.rosa = rk; t.vault = rv; t.stop(&maya, id).unwrap();
+}
+#[test]
+fn guardian_approves_one_urgent_payment() {
+    let mut t = T::new(); let (_, maya, _) = t.keys(); let shop = t.shop;
+    let other = t.hold(shop, 10 * USDC).unwrap();
+    let id = t.hold(shop, 2_000 * USDC).unwrap(); // over the daily limit
+    t.approve_to(&maya, id, shop).unwrap();
+    assert_eq!((t.bal(shop), t.bal(t.vault)), (2_000 * USDC, START - 2_000 * USDC));
+    assert_eq!((t.v().reserved, t.v().held_count), (10 * USDC, 1));
+    fails(t.approve_to(&maya, id, shop), "AccountNotInitialized");
+    fails(t.stop(&maya, id), "AccountNotInitialized");
+    fails(t.release_to(other, shop), "StillOnHold");
+    fails(t.pay(shop, USDC), "NotTrusted");
+    // Like any held payment, it leaves the instant limit alone.
+    t.trust(&maya, shop).unwrap(); t.pay(shop, LIMIT).unwrap();
+    fails(t.pay(shop, 1), "OverDailyLimit");
+}
+#[test]
+fn only_the_guardian_can_approve_and_never_redirect() {
+    let mut t = T::new(); let (rosa, maya, bad) = t.keys(); let (shop, scam) = (t.shop, t.scam);
+    let id = t.hold(shop, 100 * USDC).unwrap();
+    fails(t.approve_to(&rosa, id, shop), "NotAllowed");
+    fails(t.approve_to(&bad, id, shop), "NotAllowed");
+    fails(t.approve_to(&maya, id, maya.pubkey()), "ConstraintTokenOwner");
+    fails(t.approve_to(&maya, id, scam), "ConstraintTokenOwner");
+    assert_eq!((t.bal(t.vault), t.bal(shop)), (START, 0));
+    t.stop(&rosa, id).unwrap();
+    fails(t.approve_to(&maya, id, shop), "AccountNotInitialized");
+}
+#[test]
+fn removed_guardian_cannot_approve() {
+    let mut t = T::new(); let (rosa, maya, _) = t.keys(); let scam = t.scam;
+    t.own(&rosa, ix::RequestRemoval {}).unwrap(); t.skip(REMOVAL_SECONDS); t.own(&rosa, ix::FinishRemoval {}).unwrap();
+    let id = t.hold(scam, USDC).unwrap();
+    fails(t.approve_to(&maya, id, scam), "NotAllowed");
+    fails(t.approve_to(&rosa, id, scam), "NotAllowed");
 }

@@ -9,7 +9,7 @@ A Solana wallet concept that holds risky payments for 24 hours, so someone you t
 ## How it works
 1. Payments to trusted addresses, within a daily limit, go through at once.
 2. Anything else is held for 24 hours.
-3. A trusted relative can stop a held payment, but can never move the money.
+3. A trusted relative can stop a held payment, or approve it early if it's urgent. They can never take the money or change where it goes.
 4. Removing the relative takes 72 hours, so a scammer can't rush someone into switching protection off.
 
 ## See it on devnet
@@ -19,7 +19,7 @@ A Solana wallet concept that holds risky payments for 24 hours, so someone you t
 
 ## What's here
 - `web/`: the clickable demo. Its two scam-payment stories make real devnet transactions through `web/api/pay.js`, using test money and shared demo wallets. If devnet is busy, the page says so and simulates the step. The other stories and the full demo are simulated, and all warnings are pre-written.
-- `web/family/`: the two-phone version. The helper sends an invite link, the owner accepts, and each phone signs its own devnet transactions. `web/api/family.js` only pays for setup and test money.
+- `web/family/`: the two-phone version. The helper sends an invite link, the owner accepts, and each phone signs its own devnet transactions. This is the only version with **Approve now** for urgent payments. `web/api/family.js` only pays for setup and test money.
 - `program/`: the Solana program, its tests and [its rules and known limits](program/README.md).
 
 ## Status

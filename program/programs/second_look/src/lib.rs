@@ -1,7 +1,8 @@
 //! Second Look: a token vault that holds risky payments so a trusted relative can stop them.
 //!
-//! The owner spends. The guardian can stop held payments and choose trusted
-//! recipients, but no instruction lets the guardian move money anywhere.
+//! The owner spends. The guardian can stop held payments, approve them early and
+//! choose trusted recipients. The guardian can't start a payment or change where
+//! one goes.
 use anchor_lang::prelude::*;
 use anchor_spl::{
     associated_token::AssociatedToken,
@@ -109,6 +110,18 @@ pub mod second_look {
         let a = &ctx.accounts;
         send(&a.vault, &a.vault_tokens, &a.destination, &a.mint, &a.token_program, amount)?;
         emit!(PaymentReleased { vault: a.vault.key(), id, recipient, amount });
+        Ok(())
+    }
+
+    /// Guardian lets one held payment go out before its 24 hours are over. The
+    /// recipient and amount stay as the owner set them, and nobody becomes trusted.
+    pub fn approve_payment(ctx: Context<ApprovePayment>) -> Result<()> {
+        let h = &ctx.accounts.held;
+        let (id, amount, recipient) = (h.id, h.amount, h.recipient);
+        ctx.accounts.vault.settle(amount)?;
+        let a = &ctx.accounts;
+        send(&a.vault, &a.vault_tokens, &a.destination, &a.mint, &a.token_program, amount)?;
+        emit!(PaymentApproved { vault: a.vault.key(), id, recipient, amount, by: a.guardian.key() });
         Ok(())
     }
 
@@ -367,6 +380,25 @@ pub struct ReleasePayment<'info> {
 }
 
 #[derive(Accounts)]
+pub struct ApprovePayment<'info> {
+    pub guardian: Signer<'info>,
+    #[account(mut, has_one = guardian @ Error::NotAllowed, has_one = owner, has_one = mint)]
+    pub vault: Box<Account<'info, Vault>>,
+    /// CHECK: must match the vault's owner; only receives the rent refund.
+    #[account(mut)]
+    pub owner: UncheckedAccount<'info>,
+    pub mint: Account<'info, Mint>,
+    #[account(mut, associated_token::mint = mint, associated_token::authority = vault)]
+    pub vault_tokens: Account<'info, TokenAccount>,
+    #[account(mut, token::mint = mint, token::authority = held.recipient)]
+    pub destination: Account<'info, TokenAccount>,
+    #[account(mut, close = owner, has_one = vault,
+        seeds = [b"held", vault.key().as_ref(), &held.id.to_le_bytes()], bump = held.bump)]
+    pub held: Account<'info, Held>,
+    pub token_program: Program<'info, Token>,
+}
+
+#[derive(Accounts)]
 pub struct OwnerOnly<'info> {
     pub owner: Signer<'info>,
     #[account(mut, has_one = owner @ Error::NotAllowed)]
@@ -381,6 +413,8 @@ pub struct PaymentHeld { pub vault: Pubkey, pub id: u64, pub recipient: Pubkey, 
 pub struct PaymentStopped { pub vault: Pubkey, pub id: u64, pub amount: u64, pub by: Pubkey }
 #[event]
 pub struct PaymentReleased { pub vault: Pubkey, pub id: u64, pub recipient: Pubkey, pub amount: u64 }
+#[event]
+pub struct PaymentApproved { pub vault: Pubkey, pub id: u64, pub recipient: Pubkey, pub amount: u64, pub by: Pubkey }
 #[event]
 pub struct TrustChanged { pub vault: Pubkey, pub recipient: Pubkey, pub trusted: bool }
 #[event]
