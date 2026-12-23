@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Look for two</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1b1606;--act:#1d3fd1;--bad:#b3201a;--line:#d9d3c0}
+*{box-sizing:border-box;min-width:0}
+html,body{background:#ffd02e}body.guardian,html:has(body.guardian){background:#a9c4ff}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif}
+.wrap{max-width:480px;margin:auto;padding:16px 16px 40px;display:grid;gap:14px}
+.top{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:700}
+h1,h2,p,ul{margin:0}h1{font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}h1:focus{outline:0}
+h2{font-size:20px;line-height:1.25;font-weight:800}
+ul{padding-left:20px;display:grid;gap:6px}
+.card{background:#fff;border-radius:24px;padding:20px;display:grid;gap:14px}
+.alert{border:3px solid var(--bad)}
+.big{font-size:44px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.dim{color:#5f5843;font-size:15px}
+button,.btn{font:inherit;font-weight:700;color:inherit;min-height:52px;border-radius:14px;border:2px solid var(--ink);background:none;padding:10px 16px;cursor:pointer;width:100%;text-align:center;text-decoration:none;display:block}
+.go{background:var(--act);border-color:var(--act);color:#fff}.stop{background:var(--bad);border-color:var(--bad);color:#fff}
+.link{border:0;text-decoration:underline;min-height:44px;font-size:15px}
+.small{width:auto;min-height:44px;font-size:15px;padding:6px 14px;flex:none}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--act);outline-offset:3px}
+label{font-weight:700;display:block}
+input[type=text],input[type=number]{font:inherit;width:100%;min-height:52px;margin-top:6px;border:2px solid var(--line);border-radius:14px;padding:8px 14px;background:#fff;color:inherit}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{font-weight:700;margin-bottom:6px;padding:0}
+.opt{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 14px;min-height:52px;font-weight:600;cursor:pointer}
+.opt:has(:checked){border-color:var(--act);background:#eef2ff}.opt input{width:20px;height:20px;margin:0;accent-color:var(--act)}.opt small{display:block;font-weight:500;color:#5f5843;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px}
+.msg{background:var(--ink);color:#fff;border-radius:16px;padding:14px 16px;font-weight:600}.msg.err{background:var(--bad)}.msg:empty{display:none}
+.url{overflow-wrap:anywhere;font-size:14px;background:#f3f0e6;border-radius:12px;padding:10px 12px;user-select:all}
+.foot{font-size:14px}.foot a{color:inherit;font-weight:700}
+</style></head><body>
+<div class="wrap">
+<div class="top"><span>Second Look</span><span>Test money only</span></div>
+<div id="msg" class="msg" role="status" aria-live="polite"></div>
+<main id="app" class="wrap" style="padding:0;margin:0;max-width:none"><noscript>This page needs JavaScript.</noscript></main>
+<p class="foot">Test version on Solana devnet. The money isn’t real, and the program hasn’t been security audited. Never enter a real seed phrase or password. <a href="/">See the demo story</a></p>
+</div>
+<script src="/vendor/solana-web3-1.98.4.min.js"></script>
+<script src="/family/app.js"></script>
+</body></html>
